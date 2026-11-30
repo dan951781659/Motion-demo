@@ -4,7 +4,7 @@
 .fold-guide h2 {margin:0 0 8px;font-size:20px}
 .fold-guide ol {flex:1;min-height:0;overflow:auto;list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 .fold-guide li {padding:8px 12px;border:1px solid var(--d-line,var(--line));border-radius:14px;background:var(--d-surface,var(--card))}
-.fold-guide svg {width:100%;height:clamp(48px,10vh,94px);display:block;color:var(--d-secondary,var(--fg));--d-primary:var(--fold-accent,#498fe3)}
+.fold-guide svg.bart {width:100%;height:135px;display:block;border-radius:10px;background:linear-gradient(180deg,#f7fafc,#e8eef5)}
 .fold-guide h3 {font-size:16px;line-height:1.25;margin:4px 0}
 .fold-guide p {margin:0;color:var(--d-secondary,var(--muted));font-size:14px;line-height:1.4}
 .fold-guide footer {display:flex;flex:none;gap:8px;padding-top:10px}

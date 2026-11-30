@@ -1,16 +1,42 @@
 // Shared by the device review builds. Device state and commands belong to each controller.
 function renderBedFoldGuide(t, unlock, back) {
-  const bed = '<g fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2"><path d="M18 72V18h10v54M28 65h170v8H28zM38 74v5m148-5v5"/><rect x="40" y="58" width="125" height="7" rx="3"/></g>';
-  function diagram(content, label) {
-    return '<svg viewBox="0 0 300 94" role="img" aria-label="'+label+'">'+bed+content+'</svg>';
+  // The overview and detail share a pillar-left orientation. Only the bar rotates.
+  const blue = '#1264c6';
+  function detail(x, y, drawing) {
+    return `<g fill="none" stroke="${blue}" stroke-width="2">
+      <circle cx="${x}" cy="${y}" r="5"/>
+      <path d="M${x+4} ${y-4} L169 83 L187 77" stroke-dasharray="4 3"/>
+      <circle cx="234" cy="65" r="50" fill="#f8fbff" stroke="#91afd4"/>
+    </g><g transform="translate(234 65)" stroke-linecap="round" stroke-linejoin="round">${drawing}</g>`;
   }
-  const clip = diagram('<g fill="none" stroke="var(--d-primary)" stroke-width="2"><circle cx="47" cy="65" r="5"/><path d="M52 62l32-23h111" stroke-dasharray="3 3"/><circle cx="237" cy="46" r="39"/><ellipse cx="252" cy="60" rx="9" ry="6"/><path d="M240 39l-9-12q-4-5-8-1l-5 4q-4 3 0 8l10 12q4 4 8 0l4-4m-2-6-9 2M217 27l-7-8m0 6v-6h6"/></g>',t('挂扣脱离床体连接环','Clip moving away from the bed ring'));
-  const bar = diagram('<g fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m55 58 13-23h12" stroke="currentColor" stroke-dasharray="4 5"/><path d="m117 58 13-23h12M85 43h25m-5-4 5 4-5 4" stroke="var(--d-primary)"/></g><g fill="currentColor" font-size="11"><text x="5" y="92">'+t('立柱','Upright')+'</text><text x="174" y="92">'+t('床尾','Foot end')+'</text></g>',t('脚蹬杆从立柱一侧移向床尾最后一档','Move the footbar away from the upright toward the foot end'));
+  const hook = `<g fill="none" stroke-width="4">
+    <ellipse cx="15" cy="19" rx="12" ry="8" stroke="#67788b"/>
+    <path d="M3 -4l-13-16q-3-4-7-1l-5 4q-4 3-1 7l13 16q3 4 7 1l5-4m-1-7-10 2" stroke="${blue}"/>
+    <path d="M-22 -19l-7-8m0 8v-8h8" stroke="${blue}"/>
+  </g>`;
+  const clip = BedArt.svg('preparation', {
+    overlay:detail(96,146,hook), label:t('挂扣脱离床体连接环','Clip moving away from the bed ring')
+  });
+  const arm = 'M0 0L0 -34q0-3 3-3h7';
+  const target = `<path d="${arm}" transform="rotate(-48)" fill="none" stroke="${blue}" stroke-width="4"/>`;
+  const seats = [48,16,-16,-48].map(angle =>
+    `<circle transform="rotate(${angle})" cx="0" cy="-18" r="3" fill="${angle===-48?blue:'#fff'}" stroke="${angle===-48?blue:'#61748a'}" stroke-width="1.6"/>`
+  ).join('');
+  const mechanism = `<g transform="translate(0 16)">
+    <path d="M-19 1a19 19 0 0 1 38 0v5h-38z" fill="#dbe3ec"/>
+    <path d="${arm}" transform="rotate(48)" fill="none" stroke="#73849a" stroke-dasharray="4 4" stroke-width="3"/>
+    ${target}${seats}<circle r="4" fill="#2a3b52" stroke="white" stroke-width="1.5"/>
+    <path d="M26 -37A46 46 0 0 0 -26 -37l7 0m-7 0 3-7" fill="none" stroke="${blue}" stroke-width="2.5"/>
+  </g>`;
+  const bar = BedArt.svg('preparation', {
+    overlay:`<g transform="translate(90 144) scale(.6)">${target}</g>`+detail(90,144,mechanism),
+    label:t('脚蹬杆绕立柱侧固定转轴向床面外旋转，四个卡位中高亮最外侧一档。','The footbar rotates about a fixed pivot at the upright. The outermost of four notches is highlighted.')
+  });
   function step(art,title,description) {
     return '<li>'+art+'<h3>'+title+'</h3><p>'+description+'</p></li>';
   }
   return '<section class="fold-guide"><h2>'+t('收起前准备','Before folding')+'</h2><ol>'
     +step(clip,t('1. 解开绳索挂扣','1. Detach the rope clip'),t('将普拉提绳索的挂扣从床体连接环上取下。','Unclip the Pilates rope from the ring on the bed.'))
-    +step(bar,t('2. 将脚蹬杆调至最后一档','2. Move the footbar to its last position'),t('沿远离立柱的方向，将脚蹬杆调到最靠近床尾的档位。','Move the footbar away from the upright to the position nearest the foot end.'))
+    +step(bar,t('2. 向外转动脚蹬杆','2. Rotate the footbar outward'),t('将脚蹬杆向远离床面的方向转动，卡入最外侧档位。','Rotate the footbar away from the bed surface and seat it in the outermost notch.'))
     +'</ol><footer>'+btn(t('解锁并推回','Unlock and push back'),unlock)+btn(t('返回','Back'),back,'secondary')+'</footer></section>';
 }

@@ -28,8 +28,8 @@ const css=`
 .bart .arrow.back{animation-name:bart-nudge-back}
 @keyframes bart-nudge-back{from{transform:translateX(5px)}to{transform:translateX(-5px)}}
 `;
-const POSE={folded:'folded',lowering:'lowering',stopped:'stopped',pull:'lowered',timeout:'lowered',locked:'locking',push:'extended',pushTimeout:'extended',retracting:'retracting'};
-function svg(stage){
+const POSE={preparation:'lowered',folded:'folded',lowering:'lowering',stopped:'stopped',pull:'lowered',timeout:'lowered',locked:'locking',push:'extended',pushTimeout:'extended',retracting:'retracting'};
+function svg(stage, {overlay='', label='普拉提床示意图'}={}){
   const bad=stage==='timeout'||stage==='pushTimeout';
   const pose=POSE[stage]||'folded';
   const cls=pose==='lowering'?'bed bed-lowering':pose==='retracting'?'bed bed-retracting':pose==='locking'?'bed bed-locking':'bed bed-pose-'+pose;
@@ -42,7 +42,7 @@ function svg(stage){
   if(stage==='locked')hint='<rect class="ghost ok" x="180" y="129" width="124" height="25" rx="7"/>';
   const lockIcon='<g transform="translate(106 112)"><rect x="-8" y="0" width="16" height="12" rx="3" fill="'+lock+'"/><path d="M-5 0v-4a5 5 0 0 1 10 0v4" fill="none" stroke="'+lock+'" stroke-width="2.4"/></g>';
   const showLock=(stage==='locked'||bad||stage==='folded');
-  return '<svg class="bart" viewBox="0 0 320 190" preserveAspectRatio="xMidYMid meet" role="img" aria-label="普拉提床示意图">'
+  return '<svg class="bart" viewBox="0 0 320 190" preserveAspectRatio="xMidYMid meet" role="img" aria-label="'+label+'">'
    +'<rect x="0" y="0" width="320" height="190" fill="none"/>'
    /* floor */
    +'<line x1="0" y1="166" x2="320" y2="166" stroke="#9aa6b6" stroke-width="2"/><rect x="0" y="166" width="320" height="24" fill="#9aa6b6" opacity=".12"/>'
@@ -54,7 +54,7 @@ function svg(stage){
    +hint
    /* bed */
    +'<g class="'+cls+'"><rect x="84" y="136" width="120" height="16" rx="5" fill="#c9d1db" stroke="'+edge+'" stroke-width="'+(bad||stage==='locked'?2.5:1.5)+'"/><rect x="88" y="132" width="112" height="9" rx="4.5" fill="#f3efe6" stroke="#d8d0bf"/><circle cx="84" cy="150" r="4" fill="#697689"/></g>'
-   +(showLock?lockIcon:'')
+   +(showLock?lockIcon:'')+overlay
    +'</svg>';
 }
 window.BedArt={svg,css};
