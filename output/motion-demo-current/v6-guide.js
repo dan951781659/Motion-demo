@@ -30,7 +30,7 @@ pages.bedGuide=function(){
   const stage=G.mode==='same'?(V6Bed.stage==='locked'?'locked':'folded'):st;
   const hero='<div class="v6b-hero'+(ok?'':'')+'">'+BedArt.svg(stage)+'</div>';
   const acts=ready?btn(T('继续','Continue'),"V6Guide.pending=false;go('prepare')"):primary;
-  return bar(T('床体引导','Bed guidance'),'library')+'<div class="pad v6b v6g">'+hero+'<div class="v6b-copy"><h2 class="v6b-title'+(ok?' ok':'')+'">'+t+'</h2><p class="v6b-desc">'+d+'</p></div></div>'+bedFlowFooter(T,"go('library')",acts);
+  return bar(T('床体引导','Bed guidance'),'library')+'<div class="pad v6b v6g">'+hero+'<div class="v6b-copy"><h2 class="v6b-title'+(ok?' ok':'')+'">'+t+'</h2><p class="v6b-desc">'+d+'</p></div></div>'+bedFlowFooter(T,v6Bed.canReturn()?"v6Bed.back()":"",acts);
 };
 if(typeof ruleMap!=='undefined')ruleMap.bedGuide='床体引导';
 if(!quick.device.includes('bedGuide')){const i=quick.device.indexOf('prepare');quick.device.splice(i>=0?i:0,0,'bedGuide')}

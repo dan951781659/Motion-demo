@@ -16,7 +16,7 @@ const COPY={
   lowering:{t:'普拉提床放下中',d:'请勿靠近普拉提床，请勿放置物品。',short:'放下中'},
   stopped:{t:'普拉提床已停止',d:'普拉提床停在中途，普拉提训练暂不可用。',short:'已停止'},
   pull:{t:'请将普拉提床向外拉出',d:'请在 {n} 秒内将普拉提床向外拉出到位，到位后将自动锁定。',short:'请拉出'},
-  locked:{t:'普拉提床已锁定',d:'普拉提训练已就绪，可返回训练。',short:'已锁定'},
+  locked:{t:'普拉提床已锁定',d:'普拉提训练已就绪，可返回首页。',short:'已锁定'},
   timeout:{t:'普拉提床未完全拉出',d:'卡扣已重新锁止，请重新解锁后再拉出。',short:'未完全拉出'},
   push:{t:'请将普拉提床推回',d:'请在 {n} 秒内将普拉提床手动推回原位，到位后将自动收起。',short:'请推回'},
   pushTimeout:{t:'普拉提床未完全推入',d:'卡扣已重新锁止，请重新解锁后再推回。',short:'未完全推入'},
@@ -57,7 +57,6 @@ const A=window.v6Bed={
     if(route!=='bedControl'||end!=='device'||S.stage!=='locked'||!S.paused)return;
     foldGuideOpen=true;render()
   },
-  cancelClose(){foldGuideOpen=false;render()},
   confirmClose(){
     if(route==='bedControl'&&end==='device'&&S.stage==='locked'&&S.paused&&foldGuideOpen)windowStart('push')
   },
@@ -65,7 +64,8 @@ const A=window.v6Bed={
   timeout(){clear();S.left=0;say(descOf('timeout'));set('timeout')},
   reset(){clear();set('folded')},
   voice(){S.voice=!S.voice;if(!S.voice)try{speechSynthesis.cancel()}catch(e){}render()},
-  back(){go(window.V6Guide?.pending?'bedGuide':'quickSettings')}
+  canReturn(){return ['folded','locked'].includes(S.stage)},
+  back(){if(!A.canReturn())return;foldGuideOpen=false;if(window.V6Guide)V6Guide.pending=false;go('home')}
 };
 
 /* ---------- page ---------- */
@@ -101,12 +101,11 @@ function actions(){
   return '';
 }
 pages.bedControl=()=>{
-  if(foldGuideOpen)return renderBedFoldGuide(T,'v6Bed.confirmClose()','v6Bed.cancelClose()');
+  if(foldGuideOpen)return renderBedFoldGuide(T,'v6Bed.confirmClose()','v6Bed.back()');
   const c=COPY[S.stage],bad=['timeout','pushTimeout'].includes(S.stage);
   const desc=['pull','push'].includes(S.stage)?'<span data-v6desc>'+descOf(S.stage,S.left)+'</span>':c.d;
-  const hideBack=['lowering','retracting'].includes(S.stage);
   const top='<div class="pagebar"><h2>'+T('普拉提床控制','Pilates bed control')+'</h2><span class="muted small">Motion</span></div>';
-  const back=hideBack?'':"v6Bed.back()";
+  const back=A.canReturn()?'v6Bed.back()':'';
   const note=PAUSE_NOTE.includes(S.stage)?'<p class="v6b-note">'+T('已为你暂停训练，操作完成后可继续','Training paused. Resume when done.')+'</p>':'';
   return top+'<div class="pad meeting-bed v6b">'+hero()+steps()+'<div class="v6b-copy'+(bad?' bad':'')+'"><h2 class="v6b-title'+(bad?' bad':S.stage==='locked'?' ok':'')+'">'+c.t+'</h2><p class="v6b-desc">'+desc+'</p>'+note+'</div></div>'+bedFlowFooter(T,back,actions());
 };
