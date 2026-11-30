@@ -6,7 +6,7 @@
 const T=(z,e)=>prefs.language==='en'?e:z;
 const S=window.V6Bed={stage:'folded',left:10,alarm:null,voice:true,prev:'',said:''};
 const WINDOW=10,LOWER_MS=3500,RETRACT_MS=3500;
-let tick=null,tm=null;
+let tick=null,tm=null,foldGuideOpen=false;
 const clear=()=>{clearInterval(tick);clearTimeout(tm);tick=tm=null};
 const say=t=>{S.said=t;if(!S.voice)return;try{const u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}};
 
@@ -29,7 +29,7 @@ const BANNER={out:['普拉提床未完全拉出','卡扣已重新锁止，普拉
 
 /* ---------- state transitions ---------- */
 function set(stage){
-  S.stage=stage;S.alarm=stage==='timeout'?'out':stage==='pushTimeout'?'in':null;
+  foldGuideOpen=false;S.stage=stage;S.alarm=stage==='timeout'?'out':stage==='pushTimeout'?'in':null;
   refresh();
 }
 function refresh(){
@@ -53,7 +53,14 @@ const A=window.v6Bed={
   resume(){if(S.stage!=='stopped')return;const p=S.prev||'lowering';clear();set(p);tm=setTimeout(()=>p==='lowering'?windowStart('pull'):set('folded'),LOWER_MS)},
   pulled(){if(S.stage!=='pull')return notify('当前不在等待拉出状态');clear();say(descOf('locked'));set('locked')},
   relock(){if(S.stage==='timeout')windowStart('pull');else if(S.stage==='pushTimeout')windowStart('push')},
-  close(){if(S.stage!=='locked')return;windowStart('push')},
+  close(){
+    if(route!=='bedControl'||end!=='device'||S.stage!=='locked'||!S.paused)return;
+    foldGuideOpen=true;render()
+  },
+  cancelClose(){foldGuideOpen=false;render()},
+  confirmClose(){
+    if(route==='bedControl'&&end==='device'&&S.stage==='locked'&&S.paused&&foldGuideOpen)windowStart('push')
+  },
   pushed(){if(S.stage!=='push')return notify('当前不在等待推回状态');clear();say(descOf('retracting'));set('retracting');tm=setTimeout(()=>set('folded'),RETRACT_MS)},
   timeout(){clear();S.left=0;say(descOf('timeout'));set('timeout')},
   reset(){clear();set('folded')},
@@ -94,6 +101,7 @@ function actions(){
   return '';
 }
 pages.bedControl=()=>{
+  if(foldGuideOpen)return renderBedFoldGuide(T,'v6Bed.confirmClose()','v6Bed.cancelClose()');
   const c=COPY[S.stage],bad=['timeout','pushTimeout'].includes(S.stage);
   const desc=['pull','push'].includes(S.stage)?'<span data-v6desc>'+descOf(S.stage,S.left)+'</span>':c.d;
   const hideBack=['lowering','retracting'].includes(S.stage);
@@ -114,10 +122,10 @@ function syncBanner(){
   window.dispatchEvent(new Event('v6-bed-change'));
 }
 const baseRender=render;
-render=function(){baseRender();syncBanner();
+render=function(){if(route!=='bedControl'||end!=='device'||S.stage!=='locked')foldGuideOpen=false;baseRender();syncBanner();
   if(route==='bedControl'){/* entering the page pauses training */S.paused=true;
     const bb=document.getElementById('backbar');
-    if(bb){if(['lowering','retracting'].includes(S.stage))bb.remove();else bb.innerHTML=btn(T('返回','Back'),"go('quickSettings')",'secondary')}}};
+    if(bb){if(foldGuideOpen)bb.remove();else if(['lowering','retracting'].includes(S.stage))bb.remove();else bb.innerHTML=btn(T('返回','Back'),"go('quickSettings')",'secondary')}}};
 paintPanel=(prior=>function(){prior();
   const t=[...document.querySelectorAll('.v5-tile')].find(b=>/bedControl/.test(b.getAttribute('onclick')||''));
   if(t){const sm=t.querySelector('small');if(sm)sm.textContent=COPY[S.stage].short;t.classList.toggle('v6-alert-tile',!!S.alarm)}

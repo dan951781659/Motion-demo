@@ -24,7 +24,7 @@ pages.bedGuide=function(){
     else{
       t=T('请收起普拉提床','Please fold the Pilates bed');
       d=T('接下来是力量训练，需要先把普拉提床收起。收起前请将床上的物品取下，并确认周围无人。','Strength training is next. Fold the Pilates bed first. Clear the bed and keep people away.');
-      primary=st==='locked'?btn(T('收起普拉提床','Fold Pilates bed'),"V6Guide.pending=true;v6Bed.close();go('bedControl')"):btn(T('前往床体控制','Open bed control'),"V6Guide.pending=true;go('bedControl')");
+      primary=st==='locked'?btn(T('收起普拉提床','Fold Pilates bed'),"V6Guide.pending=true;go('bedControl');v6Bed.close()"):btn(T('前往床体控制','Open bed control'),"V6Guide.pending=true;go('bedControl')");
     }
   }
   const stage=G.mode==='same'?(V6Bed.stage==='locked'?'locked':'folded'):st;
@@ -38,9 +38,9 @@ if(!quick.device.includes('bedGuide')){const i=quick.device.indexOf('prepare');q
 const baseRender=render;
 render=function(){
   baseRender();
-  if(route==='bedControl'&&G.pending){const bb=document.getElementById('backbar');if(bb&&bb.querySelector('button'))bb.innerHTML=btn(T('返回','Back'),"go('bedGuide')",'secondary')}
+  if(route==='bedControl'&&G.pending&&!document.querySelector('.fold-guide')){const bb=document.getElementById('backbar');if(bb&&bb.querySelector('button'))bb.innerHTML=btn(T('返回','Back'),"go('bedGuide')",'secondary')}
 };
-window.addEventListener('v6-bed-change',()=>{if(route==='bedGuide'&&end==='device')render()});
+
 reviewControls=(prior=>function(key){
   if(key!=='床体引导')return prior(key);
   return '<div class="review-scenarios"><p class="review-cap">切换场景 · 仅供评审</p>'
