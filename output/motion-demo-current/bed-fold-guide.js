@@ -1,3 +1,8 @@
+function bedFlowFooter(t, back, action) {
+  const backButton = back ? btn(t('返回','Back'), back, 'secondary') : '';
+  return '<footer class="bed-flow-footer"><div>'+backButton+'</div><div>'+action+'</div></footer>';
+}
+
 // Shared by the device review builds. Device state and commands belong to each controller.
 function renderBedFoldGuide(t, unlock, back) {
   // The overview and detail share a pillar-left orientation. Only the bar rotates.
@@ -38,5 +43,5 @@ function renderBedFoldGuide(t, unlock, back) {
   return '<section class="fold-guide"><h2>'+t('收起前准备','Before folding')+'</h2><ol>'
     +step(clip,t('1. 解开绳索挂扣','1. Detach the rope clip'),t('将普拉提绳索的挂扣从床体连接环上取下。','Unclip the Pilates rope from the ring on the bed.'))
     +step(bar,t('2. 向外转动脚蹬杆','2. Rotate the footbar outward'),t('将脚蹬杆向远离床面的方向转动，卡入最外侧档位。','Rotate the footbar away from the bed surface and seat it in the outermost notch.'))
-    +'</ol><footer>'+btn(t('解锁并推回','Unlock and push back'),unlock)+btn(t('返回','Back'),back,'secondary')+'</footer></section>';
+    +'</ol>'+bedFlowFooter(t,back,btn(t('解锁并推回','Unlock and push back'),unlock))+'</section>';
 }

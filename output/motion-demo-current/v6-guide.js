@@ -17,7 +17,7 @@ pages.bedGuide=function(){
     else{
       t=T('请展开普拉提床','Please unfold the Pilates bed');
       d=T('接下来是普拉提训练，需要先展开普拉提床并向外拉出到位。展开过程中请勿靠近床体，周围不要放置物品。','Pilates training is next. Unfold the bed and pull it out. Keep clear of the bed while it moves.');
-      primary=st==='folded'?btn(T('展开普拉提床','Unfold Pilates bed'),"V6Guide.pending=true;v6Bed.open();go('bedControl')"):btn(T('前往床体控制','Open bed control'),"V6Guide.pending=true;go('bedControl')");
+      primary=st==='folded'?btn(T('展开普拉提床','Unfold Pilates bed'),"V6Guide.pending=true;go('bedControl');v6Bed.open()"):btn(T('前往床体控制','Open bed control'),"V6Guide.pending=true;go('bedControl')");
     }
   }else{
     if(st==='folded'){ready=ok=true;t=T('普拉提床已收起','Pilates bed folded');d=T('可以开始力量训练的安装准备。','You can continue to strength training setup.')}
@@ -30,17 +30,10 @@ pages.bedGuide=function(){
   const stage=G.mode==='same'?(V6Bed.stage==='locked'?'locked':'folded'):st;
   const hero='<div class="v6b-hero'+(ok?'':'')+'">'+BedArt.svg(stage)+'</div>';
   const acts=ready?btn(T('继续','Continue'),"V6Guide.pending=false;go('prepare')"):primary;
-  return bar(T('床体引导','Bed guidance'),'library')+'<div class="pad v6b v6g">'+hero+'<div class="v6b-copy"><h2 class="v6b-title'+(ok?' ok':'')+'">'+t+'</h2><p class="v6b-desc">'+d+'</p></div><div class="v6b-actions">'+acts+'</div></div>';
+  return bar(T('床体引导','Bed guidance'),'library')+'<div class="pad v6b v6g">'+hero+'<div class="v6b-copy"><h2 class="v6b-title'+(ok?' ok':'')+'">'+t+'</h2><p class="v6b-desc">'+d+'</p></div></div>'+bedFlowFooter(T,"go('library')",acts);
 };
 if(typeof ruleMap!=='undefined')ruleMap.bedGuide='床体引导';
 if(!quick.device.includes('bedGuide')){const i=quick.device.indexOf('prepare');quick.device.splice(i>=0?i:0,0,'bedGuide')}
-/* 从引导页进入床体控制后，返回键回到引导页 */
-const baseRender=render;
-render=function(){
-  baseRender();
-  if(route==='bedControl'&&G.pending&&!document.querySelector('.fold-guide')){const bb=document.getElementById('backbar');if(bb&&bb.querySelector('button'))bb.innerHTML=btn(T('返回','Back'),"go('bedGuide')",'secondary')}
-};
-
 reviewControls=(prior=>function(key){
   if(key!=='床体引导')return prior(key);
   return '<div class="review-scenarios"><p class="review-cap">切换场景 · 仅供评审</p>'

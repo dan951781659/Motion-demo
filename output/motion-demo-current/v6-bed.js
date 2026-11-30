@@ -65,7 +65,7 @@ const A=window.v6Bed={
   timeout(){clear();S.left=0;say(descOf('timeout'));set('timeout')},
   reset(){clear();set('folded')},
   voice(){S.voice=!S.voice;if(!S.voice)try{speechSynthesis.cancel()}catch(e){}render()},
-  back(){go('training')}
+  back(){go(window.V6Guide?.pending?'bedGuide':'quickSettings')}
 };
 
 /* ---------- page ---------- */
@@ -91,12 +91,12 @@ function steps(){
 }
 function actions(){
   switch(S.stage){
-    case 'folded':return btn('展开普拉提床',"v6Bed.open()");
-    case 'lowering':case 'retracting':return btn('停止',"v6Bed.stop()",'secondary');
-    case 'stopped':return btn('继续',"v6Bed.resume()");
+    case 'folded':return btn(T('展开普拉提床','Unfold Pilates bed'),"v6Bed.open()");
+    case 'lowering':case 'retracting':return btn(T('停止','Stop'),"v6Bed.stop()",'danger');
+    case 'stopped':return btn(T('继续','Continue'),"v6Bed.resume()");
     case 'pull':case 'push':return ''; /* waiting for the sensor: countdown + description only, nothing to tap */
-    case 'locked':return btn('收起普拉提床',"v6Bed.close()",'secondary');
-    case 'timeout':case 'pushTimeout':return btn('重新解锁',"v6Bed.relock()",'danger');
+    case 'locked':return btn(T('收起普拉提床','Fold Pilates bed'),"v6Bed.close()");
+    case 'timeout':case 'pushTimeout':return btn(T('重新解锁','Unlock again'),"v6Bed.relock()",'danger');
   }
   return '';
 }
@@ -105,9 +105,10 @@ pages.bedControl=()=>{
   const c=COPY[S.stage],bad=['timeout','pushTimeout'].includes(S.stage);
   const desc=['pull','push'].includes(S.stage)?'<span data-v6desc>'+descOf(S.stage,S.left)+'</span>':c.d;
   const hideBack=['lowering','retracting'].includes(S.stage);
-  const top=hideBack?'<div class="pagebar v6b-nobar"><h2>'+T('普拉提床控制','Pilates bed control')+'</h2><span class="muted small">Motion</span></div>':bar(T('普拉提床控制','Pilates bed control'),'quickSettings');
+  const top='<div class="pagebar"><h2>'+T('普拉提床控制','Pilates bed control')+'</h2><span class="muted small">Motion</span></div>';
+  const back=hideBack?'':"v6Bed.back()";
   const note=PAUSE_NOTE.includes(S.stage)?'<p class="v6b-note">'+T('已为你暂停训练，操作完成后可继续','Training paused. Resume when done.')+'</p>':'';
-  return top+'<div class="pad meeting-bed v6b">'+hero()+steps()+'<div class="v6b-copy'+(bad?' bad':'')+'"><h2 class="v6b-title'+(bad?' bad':S.stage==='locked'?' ok':'')+'">'+c.t+'</h2><p class="v6b-desc">'+desc+'</p>'+note+'</div>'+(actions()?'<div class="v6b-actions">'+actions()+'</div>':'')+'</div>';
+  return top+'<div class="pad meeting-bed v6b">'+hero()+steps()+'<div class="v6b-copy'+(bad?' bad':'')+'"><h2 class="v6b-title'+(bad?' bad':S.stage==='locked'?' ok':'')+'">'+c.t+'</h2><p class="v6b-desc">'+desc+'</p>'+note+'</div></div>'+bedFlowFooter(T,back,actions());
 };
 
 /* ---------- global red banner (device, every page except the bed page) ---------- */
@@ -124,8 +125,10 @@ function syncBanner(){
 const baseRender=render;
 render=function(){if(route!=='bedControl'||end!=='device'||S.stage!=='locked')foldGuideOpen=false;baseRender();syncBanner();
   if(route==='bedControl'){/* entering the page pauses training */S.paused=true;
-    const bb=document.getElementById('backbar');
-    if(bb){if(foldGuideOpen)bb.remove();else if(['lowering','retracting'].includes(S.stage))bb.remove();else bb.innerHTML=btn(T('返回','Back'),"go('quickSettings')",'secondary')}}};
+  }
+  if(end==='device'&&['bedControl','bedGuide'].includes(route))document.getElementById('backbar')?.remove();
+  if(window.V6Guide&&(end!=='device'||route!=='bedControl'))V6Guide.pending=false;
+};
 paintPanel=(prior=>function(){prior();
   const t=[...document.querySelectorAll('.v5-tile')].find(b=>/bedControl/.test(b.getAttribute('onclick')||''));
   if(t){const sm=t.querySelector('small');if(sm)sm.textContent=COPY[S.stage].short;t.classList.toggle('v6-alert-tile',!!S.alarm)}
@@ -174,9 +177,6 @@ const css=document.createElement('style');css.textContent=BedArt.css+`
 .v6b-title.bad{color:var(--d-error,#d92d3a)}
 .v6b-desc{margin:8px 0 0;font-size:15px;line-height:1.55;color:var(--d-secondary)}
 .v6b-copy.bad .v6b-desc{color:#8a2430}
-.v6b-actions{display:flex;flex-direction:column;gap:8px;margin-top:8px;flex:none}
-.v6b-actions button{margin:0;height:56px;font-size:16px;border-radius:14px;width:100%}
-.frame.device .v6b-actions button.danger,.v6b-actions button.danger{background:#d92d3a;color:#fff;border:0}
 .v6b-note{margin:10px 0 0;text-align:center;font-size:12px;color:var(--d-secondary)}
 .v6b-voice{display:flex;gap:6px;align-items:center;justify-content:center;margin:0;font-size:12px;color:var(--d-secondary)}
 .v6b-voice svg{width:14px;height:14px;flex:none}
