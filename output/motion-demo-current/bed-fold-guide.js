@@ -1,6 +1,7 @@
 function bedFlowFooter(t, back, action) {
   const backButton = back ? btn(t('返回','Back'), back, 'secondary') : '';
-  return '<footer class="bed-flow-footer"><div>'+backButton+'</div><div>'+action+'</div></footer>';
+  if (!backButton && !action) return '';
+  return '<footer class="bed-flow-footer">'+backButton+action+'</footer>';
 }
 
 // Shared by the device review builds. Device state and commands belong to each controller.
